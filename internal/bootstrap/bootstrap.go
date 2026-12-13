@@ -13,6 +13,7 @@ import (
 	"github.com/dz-market/platform/logger"
 
 	"github.com/dz-market/api-gw/internal/config"
+	"github.com/dz-market/api-gw/internal/delivery/http/server"
 )
 
 func Run(ctx context.Context, version string) error {
@@ -46,6 +47,22 @@ func Run(ctx context.Context, version string) error {
 		slog.String("http_addr", cfg.HTTP.Addr),
 		slog.String("log_level", cfg.Log.Level.String()),
 	)
+
+	srv := server.New(
+		server.Config{
+			Addr:              cfg.HTTP.Addr,
+			Handler:           server.NewMux(),
+			ReadHeaderTimeout: cfg.HTTP.ReadHeaderTimeout,
+			IdleTimeout:       cfg.HTTP.IdleTimeout,
+			ShutdownTimeout:   cfg.HTTP.ShutdownTimeout,
+		},
+	)
+
+	if err := srv.Run(ctx); err != nil {
+		return err
+	}
+
+	log.InfoContext(ctx, "service stopped")
 
 	return nil
 }

@@ -2,6 +2,9 @@ service_name: api-gw
 
 http:
     addr: "${env:HTTP_ADDR}"
+    read_header_timeout: 5s
+    idle_timeout: 60s
+    shutdown_timeout: 10s
 
 log:
     level: info
