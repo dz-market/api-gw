@@ -40,29 +40,54 @@ func Run(ctx context.Context, version string) error {
 	}
 
 	log.DebugContext(ctx, "configuration loaded")
+
 	log.InfoContext(
 		ctx, "service starting",
 		slog.String("go_version", runtime.Version()),
 		slog.Int("pid", os.Getpid()),
-		slog.String("http_addr", cfg.HTTP.Addr),
 		slog.String("log_level", cfg.Log.Level.String()),
 	)
 
-	srv := server.New(
-		server.Config{
-			Addr:              cfg.HTTP.Addr,
-			Handler:           server.NewMux(),
-			ReadHeaderTimeout: cfg.HTTP.ReadHeaderTimeout,
-			IdleTimeout:       cfg.HTTP.IdleTimeout,
-			ShutdownTimeout:   cfg.HTTP.ShutdownTimeout,
-		},
-	)
-
-	if err := srv.Run(ctx); err != nil {
+	if err := run(ctx, cfg, log); err != nil {
 		return err
 	}
 
 	log.InfoContext(ctx, "service stopped")
 
 	return nil
+}
+
+func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
+	upstreams, err := buildUpstreams(ctx, cfg.Upstreams, log)
+	if err != nil {
+		return fmt.Errorf("build upstreams: %w", err)
+	}
+
+	defer func() {
+		if err := closeUpstreams(ctx, upstreams, log); err != nil {
+			log.ErrorContext(ctx, "failed to close upstreams", slog.Any("err", err))
+		}
+	}()
+
+	gw, err := server.NewGateway(ctx, upstreams)
+	if err != nil {
+		return fmt.Errorf("create gateway: %w", err)
+	}
+
+	log.InfoContext(ctx, "gateway initialized")
+
+	mux := server.NewMux(gw)
+
+	srv := server.New(
+		server.Config{
+			Addr:              cfg.HTTP.Addr,
+			Handler:           mux,
+			ReadHeaderTimeout: cfg.HTTP.ReadHeaderTimeout,
+			IdleTimeout:       cfg.HTTP.IdleTimeout,
+			ShutdownTimeout:   cfg.HTTP.ShutdownTimeout,
+		},
+		log,
+	)
+
+	return srv.Run(ctx)
 }
