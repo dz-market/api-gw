@@ -4,6 +4,7 @@ go 1.27.5
 
 require (
 	github.com/dz-market/platform/config v0.7.0
+	github.com/dz-market/platform/logctx v0.1.0
 	github.com/dz-market/platform/logger v0.7.0
 	github.com/dz-market/protobuf v0.8.0
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.34.0
@@ -12,7 +13,6 @@ require (
 
 require (
 	github.com/docker/go-units v0.5.0 // indirect
-	github.com/dz-market/platform/logctx v0.1.0 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect

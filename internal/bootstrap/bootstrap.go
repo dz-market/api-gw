@@ -76,7 +76,7 @@ func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
 
 	log.InfoContext(ctx, "gateway initialized")
 
-	mux := server.NewMux(gw)
+	mux := server.NewMux(gw, log)
 
 	srv := server.New(
 		server.Config{

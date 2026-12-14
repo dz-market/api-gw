@@ -7,8 +7,13 @@ import (
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 
 	"github.com/dz-market/protobuf/gen/go/gateway"
+
+	"github.com/dz-market/api-gw/internal/delivery/http/server/middleware"
 )
 
 type Upstream struct {
@@ -24,7 +29,28 @@ type Gateway struct {
 
 func NewGateway(ctx context.Context, upstreams []Upstream) (*Gateway, error) {
 	gw := &Gateway{
-		mux: runtime.NewServeMux(),
+		mux: runtime.NewServeMux(
+			runtime.WithMetadata(
+				func(ctx context.Context, _ *http.Request) metadata.MD {
+					id := middleware.RequestIDFromContext(ctx)
+					if id == "" {
+						return nil
+					}
+
+					return metadata.Pairs("x-request-id", id)
+				},
+			),
+			runtime.WithOutgoingHeaderMatcher(
+				func(string) (string, bool) {
+					return "", false
+				},
+			),
+			runtime.WithOutgoingTrailerMatcher(
+				func(string) (string, bool) {
+					return "", false
+				},
+			),
+		),
 	}
 
 	if err := gw.registerUpstreams(ctx, upstreams); err != nil {
@@ -64,4 +90,18 @@ func (g *Gateway) registerUpstreams(ctx context.Context, upstreams []Upstream) e
 	}
 
 	return nil
+}
+
+func (g *Gateway) writeInternalError(w http.ResponseWriter, r *http.Request) {
+	h := w.Header()
+	h.Del("Content-Length")
+	h.Del("Content-Encoding")
+	h.Del("Set-Cookie")
+	h.Set("Cache-Control", "no-store")
+
+	_, outbound := runtime.MarshalerForRequest(g.mux, r)
+
+	err := status.Error(codes.Internal, "internal error")
+
+	runtime.HTTPError(r.Context(), g.mux, outbound, w, r, err)
 }
