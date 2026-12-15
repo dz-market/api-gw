@@ -8,8 +8,14 @@ import (
 type Config struct {
 	ServiceName string              `validate:"required"                                  yaml:"service_name"`
 	HTTP        HTTP                `yaml:"http"`
+	JWT         JWT                 `yaml:"jwt"`
 	Upstreams   map[string]Upstream `validate:"required,min=1,dive,keys,required,endkeys" yaml:"upstreams"`
 	Log         Log                 `yaml:"log"`
+}
+
+type JWT struct {
+	Audience     string `validate:"required" yaml:"audience"`
+	PublicKeyPEM string `validate:"required" yaml:"public_key"`
 }
 
 type HTTP struct {
@@ -23,6 +29,15 @@ type Upstream struct {
 	Addr       string        `validate:"required"                            yaml:"addr"`
 	RPCTimeout time.Duration `validate:"gt=0"                                yaml:"rpc_timeout"`
 	Services   []string      `validate:"required,min=1,unique,dive,required" yaml:"services"`
+	Middleware Middleware    `yaml:"middleware"`
+}
+
+type Middleware struct {
+	JWT *JWTMiddleware `yaml:"jwt"`
+}
+
+type JWTMiddleware struct {
+	Methods []string `validate:"required,min=1,unique,dive,required" yaml:"methods"`
 }
 
 type Log struct {

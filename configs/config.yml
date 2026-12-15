@@ -6,6 +6,10 @@ http:
     idle_timeout: 60s
     shutdown_timeout: 10s
 
+jwt:
+    public_key: "${vault:transit/export/public-key/access-token#keys.1}"
+    audience: marketplace
+
 upstreams:
     svc-auth:
         addr: "${env:AUTH_SERVICE_ADDR}"
@@ -18,6 +22,11 @@ upstreams:
         rpc_timeout: 5s
         services:
             - user.api.v1.UserService
+
+        middleware:
+            jwt:
+                methods:
+                    - /user.api.v1.UserService/GetMe
 
 log:
     level: info
