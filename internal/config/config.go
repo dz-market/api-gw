@@ -14,6 +14,7 @@ type Config struct {
 }
 
 type JWT struct {
+	Issuer       string `validate:"required" yaml:"issuer"`
 	Audience     string `validate:"required" yaml:"audience"`
 	PublicKeyPEM string `validate:"required" yaml:"public_key"`
 }

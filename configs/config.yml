@@ -7,8 +7,9 @@ http:
     shutdown_timeout: 10s
 
 jwt:
-    public_key: "${vault:transit/export/public-key/access-token#keys.1}"
+    issuer: svc-auth
     audience: marketplace
+    public_key: "${vault:transit/export/public-key/access-token#keys.1}"
 
 upstreams:
     svc-auth:
