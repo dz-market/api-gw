@@ -1,0 +1,24 @@
+service_name: api-gw
+
+http:
+    addr: "${env:HTTP_ADDR}"
+    read_header_timeout: 5s
+    idle_timeout: 60s
+    shutdown_timeout: 10s
+
+upstreams:
+    svc-auth:
+        addr: "${env:AUTH_SERVICE_ADDR}"
+        rpc_timeout: 5s
+        services:
+            - auth.api.v1.AuthService
+
+    svc-user:
+        addr: "${env:USER_SERVICE_ADDR}"
+        rpc_timeout: 5s
+        services:
+            - user.api.v1.UserService
+
+log:
+    level: info
+    format: text

@@ -1,0 +1,24 @@
+name: CD
+
+on:
+    push:
+        tags: ["v*.*.*"]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    packages: write
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    runtime:
+        name: Runtime
+        if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+        uses: dz-market/github-actions/.github/workflows/docker-publish.yml@v0
+        with:
+            target: runtime
+            build-args: |
+                BUILD_VERSION=${{ github.ref_name }}
