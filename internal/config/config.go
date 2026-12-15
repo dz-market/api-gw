@@ -3,8 +3,6 @@ package config
 import (
 	"log/slog"
 	"time"
-
-	pconfig "github.com/dz-market/platform/config"
 )
 
 type Config struct {
@@ -22,10 +20,9 @@ type HTTP struct {
 }
 
 type Upstream struct {
-	Addr        string           `validate:"required"                            yaml:"addr"`
-	RPCTimeout  time.Duration    `validate:"gt=0"                                yaml:"rpc_timeout"`
-	MaxBodySize pconfig.ByteSize `validate:"required,minsize=1KB,maxsize=64MB"   yaml:"max_body_size"`
-	Services    []string         `validate:"required,min=1,unique,dive,required" yaml:"services"`
+	Addr       string        `validate:"required"                            yaml:"addr"`
+	RPCTimeout time.Duration `validate:"gt=0"                                yaml:"rpc_timeout"`
+	Services   []string      `validate:"required,min=1,unique,dive,required" yaml:"services"`
 }
 
 type Log struct {

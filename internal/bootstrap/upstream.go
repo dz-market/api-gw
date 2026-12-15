@@ -40,10 +40,9 @@ func buildUpstreams(ctx context.Context, cfg map[string]config.Upstream, log *sl
 
 		upstreams = append(
 			upstreams, server.Upstream{
-				Name:        name,
-				Conn:        conn,
-				Services:    u.Services,
-				MaxBodySize: int64(u.MaxBodySize),
+				Name:     name,
+				Conn:     conn,
+				Services: u.Services,
 			},
 		)
 	}

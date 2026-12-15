@@ -10,14 +10,12 @@ upstreams:
     svc-auth:
         addr: "${env:AUTH_SERVICE_ADDR}"
         rpc_timeout: 5s
-        max_body_size: 1MB
         services:
             - auth.api.v1.AuthService
 
     svc-user:
         addr: "${env:USER_SERVICE_ADDR}"
         rpc_timeout: 5s
-        max_body_size: 1MB
         services:
             - user.api.v1.UserService
 

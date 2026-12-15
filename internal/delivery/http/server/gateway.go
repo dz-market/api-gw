@@ -17,10 +17,9 @@ import (
 )
 
 type Upstream struct {
-	Name        string
-	Conn        *grpc.ClientConn
-	MaxBodySize int64
-	Services    []string
+	Name     string
+	Conn     *grpc.ClientConn
+	Services []string
 }
 
 type Gateway struct {
