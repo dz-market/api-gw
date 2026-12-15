@@ -9,7 +9,6 @@ import (
 	"runtime"
 	"syscall"
 
-	pconfig "github.com/dz-market/platform/config"
 	"github.com/dz-market/platform/logger"
 
 	"github.com/dz-market/api-gw/internal/config"
@@ -20,9 +19,9 @@ func Run(ctx context.Context, version string) error {
 	ctx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	cfg, err := pconfig.Load[config.Config](ctx)
+	cfg, err := config.Load(ctx)
 	if err != nil {
-		return fmt.Errorf("load config: %w", err)
+		return err
 	}
 
 	log, err := logger.New(
