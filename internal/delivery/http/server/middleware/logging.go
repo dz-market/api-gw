@@ -19,13 +19,21 @@ func Logging(log *slog.Logger) Middleware {
 
 				defer func(ctx context.Context) {
 					code := rw.Status()
-					msg := "http request completed"
 					level := logLevel(r.URL.Path, code)
 
-					if !completed {
+					var msg string
+
+					switch {
+					case !completed:
 						code = rw.status
 						msg = "http request aborted"
 						level = slog.LevelWarn
+
+					case code >= 500:
+						msg = "http request failed"
+
+					default:
+						msg = "http request completed"
 					}
 
 					log.LogAttrs(
@@ -47,17 +55,14 @@ func Logging(log *slog.Logger) Middleware {
 
 func logLevel(path string, code int) slog.Level {
 	switch {
-	case code == http.StatusForbidden,
-		code == http.StatusTooManyRequests,
-		code == http.StatusBadGateway,
-		code == http.StatusServiceUnavailable,
-		code == http.StatusGatewayTimeout:
-		return slog.LevelWarn
-
 	case code >= 500:
 		return slog.LevelError
 
-	case code < 400 && (path == "/healthz" || path == "/readyz"):
+	case code == http.StatusForbidden,
+		code == http.StatusTooManyRequests:
+		return slog.LevelWarn
+
+	case code < 400 && path == "/healthz":
 		return slog.LevelDebug
 
 	default:
