@@ -11,17 +11,23 @@ import (
 )
 
 type Options struct {
-	Addr       string
-	RPCTimeout time.Duration
+	Addr         string
+	RPCTimeout   time.Duration
+	Interceptors []grpc.UnaryClientInterceptor
 }
 
 func New(opts Options) (*grpc.ClientConn, error) {
+	chain := append(
+		[]grpc.UnaryClientInterceptor{
+			interceptor.Timeout(opts.RPCTimeout),
+		},
+		opts.Interceptors...,
+	)
+
 	conn, err := grpc.NewClient(
 		opts.Addr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainUnaryInterceptor(
-			interceptor.Timeout(opts.RPCTimeout),
-		),
+		grpc.WithChainUnaryInterceptor(chain...),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("create grpc client %q: %w", opts.Addr, err)

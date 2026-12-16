@@ -9,20 +9,21 @@ import (
 	"runtime"
 	"syscall"
 
-	pconfig "github.com/dz-market/platform/config"
 	"github.com/dz-market/platform/logger"
+	pjwt "github.com/dz-market/platform/security/jwt"
 
 	"github.com/dz-market/api-gw/internal/config"
 	"github.com/dz-market/api-gw/internal/delivery/http/server"
+	"github.com/dz-market/api-gw/internal/infrastructure/security/jwt"
 )
 
 func Run(ctx context.Context, version string) error {
 	ctx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	cfg, err := pconfig.Load[config.Config](ctx)
+	cfg, err := config.Load(ctx)
 	if err != nil {
-		return fmt.Errorf("load config: %w", err)
+		return err
 	}
 
 	log, err := logger.New(
@@ -58,7 +59,23 @@ func Run(ctx context.Context, version string) error {
 }
 
 func run(ctx context.Context, cfg config.Config, log *slog.Logger) error {
-	upstreams, err := buildUpstreams(ctx, cfg.Upstreams, log)
+	publicKey, err := jwt.ParsePublicKey(cfg.JWT.PublicKeyPEM)
+	if err != nil {
+		return fmt.Errorf("load JWT public key: %w", err)
+	}
+
+	verifier, err := pjwt.NewVerifier(
+		pjwt.VerifierOptions{
+			PublicKey: publicKey,
+			Issuer:    cfg.JWT.Issuer,
+			Audience:  []string{cfg.JWT.Audience},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("create JWT verifier: %w", err)
+	}
+
+	upstreams, err := buildUpstreams(ctx, cfg.Upstreams, verifier, log)
 	if err != nil {
 		return fmt.Errorf("build upstreams: %w", err)
 	}
