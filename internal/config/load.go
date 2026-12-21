@@ -24,6 +24,6 @@ func Load(ctx context.Context) (Config, error) {
 	return pconfig.Load[Config](
 		ctx,
 		pconfig.WithResolver("env", env),
-		pconfig.WithResolver("vault", vaultresolver.New(vaultClient)),
+		pconfig.WithResolver("vault", withVaultRetry(vaultresolver.New(vaultClient))),
 	)
 }
