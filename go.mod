@@ -10,9 +10,9 @@ require (
 	github.com/dz-market/platform/resilience/retry v0.1.0
 	github.com/dz-market/platform/security/jwt v0.1.0
 	github.com/dz-market/platform/vault v0.7.0
-	github.com/dz-market/protobuf v0.9.0
+	github.com/dz-market/protobuf v0.10.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
-	github.com/grpc-ecosystem/grpc-gateway/v2 v2.34.0
+	github.com/grpc-ecosystem/grpc-gateway/v2 v2.35.0
 	github.com/hashicorp/vault/api v1.23.0
 	google.golang.org/grpc v1.86.0
 )
@@ -44,9 +44,9 @@ require (
 	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.12.0 // indirect
-	google.golang.org/genproto/googleapis/api v0.0.0-20261110000943-09e21b237f2c // indirect
-	google.golang.org/genproto/googleapis/rpc v0.0.0-20261104224025-d1e00e9f33ab // indirect
+	google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006 // indirect
+	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
