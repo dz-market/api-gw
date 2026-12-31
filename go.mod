@@ -3,8 +3,8 @@ module github.com/dz-market/api-gw
 go 1.27.5
 
 require (
-	github.com/dz-market/platform/config v0.7.0
-	github.com/dz-market/platform/config/resolver/vault v0.1.0
+	github.com/dz-market/platform/config v0.9.0
+	github.com/dz-market/platform/config/resolver/vault v0.2.0
 	github.com/dz-market/platform/logctx v0.1.0
 	github.com/dz-market/platform/logger v0.7.0
 	github.com/dz-market/platform/resilience/retry v0.1.0
