@@ -9,7 +9,7 @@ require (
 	github.com/dz-market/platform/logger v0.7.0
 	github.com/dz-market/platform/resilience/retry v0.1.0
 	github.com/dz-market/platform/security/jwt v0.1.0
-	github.com/dz-market/platform/vault v0.7.0
+	github.com/dz-market/platform/vault v0.8.0
 	github.com/dz-market/protobuf v0.10.0
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.35.0
