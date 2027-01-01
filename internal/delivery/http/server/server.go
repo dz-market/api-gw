@@ -74,7 +74,7 @@ func (s *Server) serve(ctx context.Context, lis net.Listener) error {
 
 	err := s.shutdown(ctx)
 
-	<-done
+	<-done //nolint:errcheck // Only wait for Serve to return after shutdown.
 
 	return err
 }
