@@ -62,7 +62,7 @@ func logLevel(path string, code int) slog.Level {
 		code == http.StatusTooManyRequests:
 		return slog.LevelWarn
 
-	case code < 400 && path == "/healthz":
+	case code < 400 && (path == "/healthz" || path == "/readyz"):
 		return slog.LevelDebug
 
 	default:
