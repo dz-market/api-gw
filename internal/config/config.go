@@ -3,6 +3,9 @@ package config
 import (
 	"log/slog"
 	"time"
+
+	pconfig "github.com/dz-market/platform/config"
+	pjwt "github.com/dz-market/platform/security/jwt"
 )
 
 type Config struct {
@@ -10,13 +13,14 @@ type Config struct {
 	HTTP        HTTP                `yaml:"http"`
 	JWT         JWT                 `yaml:"jwt"`
 	Upstreams   map[string]Upstream `validate:"required,min=1,dive,keys,required,endkeys" yaml:"upstreams"`
+	Health      Health              `yaml:"health"`
 	Log         Log                 `yaml:"log"`
 }
 
 type JWT struct {
-	Issuer       string `validate:"required" yaml:"issuer"`
-	Audience     string `validate:"required" yaml:"audience"`
-	PublicKeyPEM string `validate:"required" yaml:"public_key"`
+	Issuer     string                         `validate:"required" yaml:"issuer"`
+	Audience   string                         `validate:"required" yaml:"audience"`
+	PublicKeys pconfig.Ref[pjwt.PublicKeySet] `validate:"required" yaml:"public_keys"`
 }
 
 type HTTP struct {
@@ -39,6 +43,13 @@ type Middleware struct {
 
 type JWTMiddleware struct {
 	Methods []string `validate:"required,min=1,unique,dive,required" yaml:"methods"`
+}
+
+type Health struct {
+	Period            time.Duration `validate:"required,gt=0" yaml:"period"`
+	Timeout           time.Duration `validate:"required,gt=0" yaml:"timeout"`
+	FailureThreshold  int           `validate:"gte=0"         yaml:"failure_threshold"`
+	RecoveryThreshold int           `validate:"gte=0"         yaml:"recovery_threshold"`
 }
 
 type Log struct {

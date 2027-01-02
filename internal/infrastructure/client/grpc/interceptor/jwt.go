@@ -2,6 +2,7 @@ package interceptor
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"uuid"
 
@@ -13,10 +14,13 @@ import (
 	pjwt "github.com/dz-market/platform/security/jwt"
 )
 
-var errInvalidAccessToken = status.Error(codes.Unauthenticated, "invalid access token")
+var (
+	errInvalidAccessToken = status.Error(codes.Unauthenticated, "invalid access token")
+	errServiceUnavailable = status.Error(codes.Unavailable, "service unavailable")
+)
 
 type TokenVerifier interface {
-	Verify(token string) (pjwt.Claims, error)
+	Verify(ctx context.Context, token string) (pjwt.Claims, error)
 }
 
 func JWT(verifier TokenVerifier, methods []string) grpc.UnaryClientInterceptor {
@@ -40,8 +44,12 @@ func JWT(verifier TokenVerifier, methods []string) grpc.UnaryClientInterceptor {
 			return errInvalidAccessToken
 		}
 
-		claims, err := verifier.Verify(token)
+		claims, err := verifier.Verify(ctx, token)
 		if err != nil {
+			if errors.Is(err, pjwt.ErrPublicKeyUnavailable) {
+				return errServiceUnavailable
+			}
+
 			return errInvalidAccessToken
 		}
 

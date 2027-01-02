@@ -9,7 +9,8 @@ http:
 jwt:
     issuer: svc-auth
     audience: marketplace
-    public_key: "${vault:transit/export/public-key/access-token#keys.1}"
+    public_keys:
+        "1": "${vault:transit/export/public-key/access-token#keys.1}"
 
 upstreams:
     svc-auth:
@@ -28,6 +29,12 @@ upstreams:
             jwt:
                 methods:
                     - /user.api.v1.UserService/GetMe
+
+health:
+    period: 5s
+    timeout: 2s
+    failure_threshold: 2
+    recovery_threshold: 2
 
 log:
     level: info

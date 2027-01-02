@@ -3,17 +3,18 @@ module github.com/dz-market/api-gw
 go 1.27.5
 
 require (
-	github.com/dz-market/platform/config v0.9.0
+	github.com/dz-market/platform/config v0.10.0
 	github.com/dz-market/platform/config/resolver/vault v0.2.0
 	github.com/dz-market/platform/logctx v0.1.0
 	github.com/dz-market/platform/logger v0.7.0
+	github.com/dz-market/platform/resilience/health v0.1.0
 	github.com/dz-market/platform/resilience/retry v0.1.0
-	github.com/dz-market/platform/security/jwt v0.1.0
+	github.com/dz-market/platform/security/jwt v0.2.0
 	github.com/dz-market/platform/vault v0.8.0
 	github.com/dz-market/protobuf v0.10.0
-	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.35.0
 	github.com/hashicorp/vault/api v1.23.0
+	golang.org/x/sync v0.25.0
 	google.golang.org/grpc v1.86.0
 )
 
@@ -25,8 +26,9 @@ require (
 	github.com/go-playground/locales v0.14.2 // indirect
 	github.com/go-playground/universal-translator v0.18.2 // indirect
 	github.com/go-playground/validator/v10 v10.30.6 // indirect
-	github.com/go-viper/mapstructure/v2 v2.5.0 // indirect
+	github.com/go-viper/mapstructure/v2 v2.6.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
+	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
 	github.com/hashicorp/errwrap v1.1.0 // indirect
 	github.com/hashicorp/go-cleanhttp v0.5.2 // indirect
 	github.com/hashicorp/go-multierror v1.1.1 // indirect

@@ -10,20 +10,21 @@ import (
 
 const envPath = ".env"
 
-func Load(ctx context.Context) (Config, error) {
+func Load(ctx context.Context) (Config, *pconfig.Manager, error) {
 	env, err := pconfig.LoadEnv(envPath)
 	if err != nil {
-		return Config{}, fmt.Errorf("load env: %w", err)
+		return Config{}, nil, fmt.Errorf("load env: %w", err)
 	}
 
 	vaultClient, err := newVaultClient(env)
 	if err != nil {
-		return Config{}, err
+		return Config{}, nil, err
 	}
 
-	return pconfig.Load[Config](
+	return pconfig.LoadWithManager[Config](
 		ctx,
-		pconfig.WithResolver("env", env),
+		pconfig.Options{},
+		pconfig.WithEnv(env),
 		pconfig.WithResolver(
 			"vault",
 			vaultresolver.New(vaultClient),

@@ -8,11 +8,12 @@ import (
 	"github.com/dz-market/api-gw/internal/delivery/http/server/middleware"
 )
 
-func NewMux(gateway *Gateway, log *slog.Logger) http.Handler {
+func NewMux(gateway *Gateway, ready func() bool, log *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /healthz", handler.Healthz)
-	mux.Handle("/", gateway)
+	mux.HandleFunc("GET /readyz", handler.Readyz(ready))
+	mux.Handle("/", middleware.Readiness(ready)(gateway))
 
 	return middleware.Chain(
 		mux,
